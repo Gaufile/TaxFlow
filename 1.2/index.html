@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaxFlow</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="aurora-bg"></div>
+
+  <!-- ==================== AUTH VIEW ==================== -->
+  <main id="auth-view" class="container">
+    <div class="glass-card auth-card">
+      <div class="brand-header">
+        <h1>TaxFlow</h1>
+        <p>Taxpayer Ledger &amp; Quarterly Computation</p>
+      </div>
+
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" data-auth-tab="signin">Sign In</button>
+        <button type="button" class="tab-btn" data-auth-tab="signup">Sign Up</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="signin-form" class="auth-form">
+        <div class="form-group">
+          <label for="signin-email"><span class="req">*</span>Email Address</label>
+          <input type="email" id="signin-email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="signin-password"><span class="req">*</span>Password</label>
+          <input type="password" id="signin-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+        <p id="signin-status" class="status-msg"></p>
+      </form>
+
+      <!-- SIGN UP FORM (BIR Profile Fields - No Line of Business) -->
+      <form id="signup-form" class="auth-form hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="req">*</span>Taxpayer Identification Number</label>
+            <div class="tin-group" data-prefix="signup">
+              <input type="text" id="signup-tin-1" maxlength="3" inputmode="numeric" placeholder="000" required />
+              <span class="tin-dash">-</span>
+              <input type="text" id="signup-tin-2" maxlength="3" inputmode="numeric" placeholder="000" required />
+              <span class="tin-dash">-</span>
+              <input type="text" id="signup-tin-3" maxlength="3" inputmode="numeric" placeholder="000" required />
+              <span class="tin-dash">-</span>
+              <input type="text" id="signup-tin-4" maxlength="5" inputmode="numeric" placeholder="00000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-rdo"><span class="req">*</span>RDO Code</label>
+            <select id="signup-rdo" class="rdo-select" required>
+              <option value="">(Select RDO)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-name">
+            <span class="req">*</span>Taxpayer's Name (Last Name, First Name, Middle Name For Individual) / Registered Name (For Non-Individual)
+          </label>
+          <input type="text" id="signup-name" placeholder="e.g., DELA CRUZ, JUAN SANTOS" required />
+        </div>
+
+        <div class="form-group">
+          <label for="signup-address"><span class="req">*</span>Registered Address</label>
+          <input type="text" id="signup-address" placeholder="Street, Barangay, City, Province" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group small">
+            <label for="signup-zip"><span class="req">*</span>Zip Code</label>
+            <input type="text" id="signup-zip" maxlength="4" inputmode="numeric" placeholder="8000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-tel">Telephone Number</label>
+            <input type="tel" id="signup-tel" placeholder="(082) 123-4567 / 09XX-XXX-XXXX" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="signup-email"><span class="req">*</span>Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password"><span class="req">*</span>Password</label>
+            <input type="password" id="signup-password" minlength="6" placeholder="Min. 6 characters" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Create Account</button>
+        <p id="signup-status" class="status-msg"></p>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== MAIN APP VIEW ==================== -->
+  <div id="app-view" class="hidden">
+    <nav class="topbar glass-nav">
+      <div class="nav-left">
+        <span class="nav-brand">TaxFlow</span>
+        <span id="nav-taxpayer-badge" class="taxpayer-badge"></span>
+      </div>
+      <div class="nav-right">
+        <button type="button" class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-page="profile">Profile Info</button>
+        <button type="button" id="logout-btn" class="nav-btn danger">Log Out</button>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- ==================== DASHBOARD PAGE ==================== -->
+      <section id="dashboard-page">
+        <div class="stats-grid">
+          <div class="glass-card stat-card">
+            <span class="stat-label">Total Sales</span>
+            <strong id="stat-sales" class="stat-value positive">₱0.00</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Total Expenses</span>
+            <strong id="stat-expenses" class="stat-value negative">₱0.00</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Net Income</span>
+            <strong id="stat-net" class="stat-value">₱0.00</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Estimated Tax Due</span>
+            <strong id="stat-tax" class="stat-value accent">₱0.00</strong>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-header">
+            <h2>Tax Regime &amp; Export</h2>
+            <button type="button" id="export-csv-btn" class="btn-secondary">Export CSV Ledger</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tax-regime">Tax Regime</label>
+              <select id="tax-regime">
+                <option value="flat8">8% Flat Income Tax (Excess over ₱250,000)</option>
+                <option value="percentage3">3% Percentage Tax (Gross Sales)</option>
+                <option value="graduated">Graduated Income Tax (TRAIN Law)</option>
+                <option value="custom">Custom Tax Rate (%)</option>
+              </select>
+            </div>
+            <div class="form-group small hidden" id="custom-rate-wrapper">
+              <label for="custom-rate">Rate (%)</label>
+              <input type="number" id="custom-rate" min="0" max="100" step="0.01" value="5" />
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Add Transaction</h2>
+          <form id="record-form">
+            <div class="form-row">
+              <div class="form-group small">
+                <label for="record-date">Date</label>
+                <input type="date" id="record-date" required />
+              </div>
+              <div class="form-group small">
+                <label for="record-type">Type</label>
+                <select id="record-type" required>
+                  <option value="sale">Sale</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="record-desc">Description</label>
+                <input type="text" id="record-desc" placeholder="Invoice # or expense details" required />
+              </div>
+              <div class="form-group small">
+                <label for="record-amount">Amount (₱)</label>
+                <input type="number" id="record-amount" min="0" step="0.01" placeholder="0.00" required />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Add Record</button>
+            <p id="record-status" class="status-msg"></p>
+          </form>
+        </div>
+
+        <div class="glass-card">
+          <h2>Transaction Ledger</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th class="right">Amount</th>
+                  <th class="center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="records-tbody">
+                <tr><td colspan="5" class="empty-row">No records yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PROFILE INFO PAGE ==================== -->
+      <section id="profile-page" class="hidden">
+        <div class="glass-card">
+          <h2>Profile Information</h2>
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label><span class="req">*</span>Taxpayer Identification Number</label>
+                <div class="tin-group" data-prefix="profile">
+                  <input type="text" id="profile-tin-1" maxlength="3" inputmode="numeric" required />
+                  <span class="tin-dash">-</span>
+                  <input type="text" id="profile-tin-2" maxlength="3" inputmode="numeric" required />
+                  <span class="tin-dash">-</span>
+                  <input type="text" id="profile-tin-3" maxlength="3" inputmode="numeric" required />
+                  <span class="tin-dash">-</span>
+                  <input type="text" id="profile-tin-4" maxlength="5" inputmode="numeric" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-rdo"><span class="req">*</span>RDO Code</label>
+                <select id="profile-rdo" class="rdo-select" required>
+                  <option value="">(Select RDO)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-name">
+                <span class="req">*</span>Taxpayer's Name (Last Name, First Name, Middle Name For Individual) / Registered Name (For Non-Individual)
+              </label>
+              <input type="text" id="profile-name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="profile-address"><span class="req">*</span>Registered Address</label>
+              <input type="text" id="profile-address" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group small">
+                <label for="profile-zip"><span class="req">*</span>Zip Code</label>
+                <input type="text" id="profile-zip" maxlength="4" inputmode="numeric" required />
+              </div>
+
+              <div class="form-group">
+                <label for="profile-tel">Telephone Number</label>
+                <input type="tel" id="profile-tel" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="profile-email">Email Address</label>
+              <input type="email" id="profile-email" readonly />
+            </div>
+
+            <button type="submit" class="btn-primary">Save Profile Changes</button>
+            <p id="profile-status" class="status-msg"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="supabase-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

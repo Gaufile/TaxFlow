@@ -92,6 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupNavigationAndTabs();
   setDefaultDate();
   bindForms();
+  init2550QGuide();
   initAuthListener();
 });
 
@@ -206,7 +207,9 @@ function setupNavigationAndTabs() {
       document.querySelectorAll("[data-page]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("dashboard-page").classList.toggle("hidden", page !== "dashboard");
+      document.getElementById("guide2550q-page").classList.toggle("hidden", page !== "guide2550q");
       document.getElementById("profile-page").classList.toggle("hidden", page !== "profile");
+      if (page === "guide2550q") render2550QGuide();
     });
   });
 
@@ -346,6 +349,7 @@ function bindForms() {
     } else {
       currentProfile = payload;
       updateNavBadge();
+      render2550QGuide();
       setStatus("profile-status", "Profile updated successfully!", false, true);
     }
   });
@@ -411,6 +415,7 @@ async function loadProfileInfo() {
   document.getElementById("profile-email").value = currentProfile.email || currentUser.email;
 
   updateNavBadge();
+  render2550QGuide();
 }
 
 function updateNavBadge() {
@@ -439,6 +444,7 @@ async function loadRecords() {
   currentRecords = data || [];
   renderRecords();
   updateDashboardStats();
+  render2550QGuide();
 }
 
 async function deleteRecord(id) {
@@ -536,8 +542,178 @@ function exportCsvLedger() {
   URL.revokeObjectURL(url);
 }
 
+// ==================== BIR FORM 2550Q GUIDE & PRINT SHEET ENGINE ====================
+function init2550QGuide() {
+  const now = new Date();
+  const yearEl = document.getElementById("q-year");
+  const quarterEl = document.getElementById("q-quarter");
+
+  if (yearEl) yearEl.value = now.getFullYear();
+  if (quarterEl) quarterEl.value = String(Math.floor(now.getMonth() / 3) + 1);
+
+  ["q-year", "q-quarter", "q-vat-mode", "g-32-input", "g-33-input", "g-38b-input", "g-16-input"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", render2550QGuide);
+  });
+
+  // Toggle On-Screen Official BIR Form Preview
+  const previewBtn = document.getElementById("toggle-bir-preview-btn");
+  const birSheet = document.getElementById("bir-2550q-print-sheet");
+  if (previewBtn && birSheet) {
+    previewBtn.addEventListener("click", () => {
+      const showing = birSheet.classList.toggle("preview-visible");
+      previewBtn.textContent = showing ? "Hide BIR Preview" : "Preview BIR Form";
+      if (showing) birSheet.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  document.querySelectorAll(".btn-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const target = document.getElementById(btn.dataset.copy);
+      if (!target) return;
+      await navigator.clipboard.writeText(target.textContent.trim());
+      const original = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = original), 1200);
+    });
+  });
+}
+
+function render2550QGuide() {
+  const year = parseInt(document.getElementById("q-year")?.value, 10) || new Date().getFullYear();
+  const quarter = parseInt(document.getElementById("q-quarter")?.value, 10) || 1;
+  const vatMode = document.getElementById("q-vat-mode")?.value || "inclusive";
+
+  const startMonth = (quarter - 1) * 3 + 1;
+  const endMonth = startMonth + 2;
+
+  const quarterLabels = ["", "1st Quarter (Jan–Mar)", "2nd Quarter (Apr–Jun)", "3rd Quarter (Jul–Sep)", "4th Quarter (Oct–Dec)"];
+  const quarterRanges = [
+    "",
+    `01/01/${year} to 03/31/${year}`,
+    `04/01/${year} to 06/30/${year}`,
+    `07/01/${year} to 09/30/${year}`,
+    `10/01/${year} to 12/31/${year}`
+  ];
+
+  // Interactive Guide Part I
+  setText("g-period", `${year} — ${quarterLabels[quarter]}`);
+  setText("g-tin", currentProfile?.tin || "Not set (Update Profile)");
+  setText("g-rdo", currentProfile?.rdo_code || "Not set");
+  setText("g-name", currentProfile?.taxpayer_name || "Not set");
+  setText(
+    "g-address",
+    currentProfile?.registered_address
+      ? `${currentProfile.registered_address} (${currentProfile.zip_code || "No Zip"})`
+      : "Not set"
+  );
+  setText(
+    "g-contact",
+    [currentProfile?.telephone_number, currentProfile?.email || currentUser?.email].filter(Boolean).join(" | ") || "Not set"
+  );
+
+  // Filter records by selected Year & Quarter
+  const quarterlyRecords = currentRecords.filter((r) => {
+    if (!r.record_date) return false;
+    const [y, m] = r.record_date.split("-").map(Number);
+    return y === year && m >= startMonth && m <= endMonth;
+  });
+
+  const rawSales = quarterlyRecords
+    .filter((r) => r.type === "sale")
+    .reduce((sum, r) => sum + Number(r.amount), 0);
+
+  const rawExpenses = quarterlyRecords
+    .filter((r) => r.type === "expense")
+    .reduce((sum, r) => sum + Number(r.amount), 0);
+
+  const salesNet = vatMode === "inclusive" ? rawSales / 1.12 : rawSales;
+  const outputVat = salesNet * 0.12;
+  const zeroRated = parseFloat(document.getElementById("g-32-input")?.value) || 0;
+  const exemptSales = parseFloat(document.getElementById("g-33-input")?.value) || 0;
+  const totalSales = salesNet + zeroRated + exemptSales;
+
+  const purchNet = vatMode === "inclusive" ? rawExpenses / 1.12 : rawExpenses;
+  const currentInputVat = purchNet * 0.12;
+
+  const prevCarryOver = parseFloat(document.getElementById("g-38b-input")?.value) || 0;
+  const taxCredits = parseFloat(document.getElementById("g-16-input")?.value) || 0;
+
+  const totalInputVat = prevCarryOver + currentInputVat;
+  const netVatPayable = outputVat - totalInputVat;
+  const finalPayable = netVatPayable - taxCredits;
+
+  // Update Interactive Guide (plain 2-decimal for easy eBIRForms copy-paste)
+  setText("g-31a", formatPlain(salesNet));
+  setText("g-31b", formatPlain(outputVat));
+  setText("g-37b", formatPlain(outputVat));
+  setText("g-purch-net", formatPlain(purchNet));
+  setText("g-purch-vat", formatPlain(currentInputVat));
+  setText("g-60b", formatPlain(totalInputVat));
+  setText("g-61", formatPlain(netVatPayable));
+  setText("g-15", formatPlain(netVatPayable));
+  setText("g-22", formatPlain(finalPayable));
+
+  // ==================== UPDATE OFFICIAL BIR PRINT SHEET ====================
+  setText("p-year-ended", `12 / ${year}`);
+  setText("p-return-period", quarterRanges[quarter]);
+  for (let q = 1; q <= 4; q++) {
+    const box = document.getElementById(`p-q${q}`);
+    if (box) {
+      box.textContent = q === quarter ? "X" : "";
+      box.classList.toggle("checked", q === quarter);
+    }
+  }
+
+  setText("p-tin", currentProfile?.tin || "000-000-000-00000");
+  setText("p-rdo", currentProfile?.rdo_code || "—");
+  setText("p-name", currentProfile?.taxpayer_name || "—");
+  setText("p-address", currentProfile?.registered_address || "—");
+  setText("p-zip", currentProfile?.zip_code || "—");
+  setText("p-tel", currentProfile?.telephone_number || "—");
+  setText("p-email", currentProfile?.email || currentUser?.email || "—");
+
+  setText("p-15", formatComma(netVatPayable));
+  setText("p-16", formatComma(taxCredits));
+  setText("p-17", formatComma(finalPayable));
+  setText("p-22", formatComma(finalPayable));
+
+  setText("p-31a", formatComma(salesNet));
+  setText("p-31b", formatComma(outputVat));
+  setText("p-32", formatComma(zeroRated));
+  setText("p-33", formatComma(exemptSales));
+  setText("p-34", formatComma(totalSales));
+  setText("p-37b", formatComma(outputVat));
+
+  setText("p-38b", formatComma(prevCarryOver));
+  setText("p-purch-net", formatComma(purchNet));
+  setText("p-purch-vat", formatComma(currentInputVat));
+  setText("p-60b", formatComma(totalInputVat));
+  setText("p-61", formatComma(netVatPayable));
+
+  setText(
+    "p-basis-note",
+    vatMode === "inclusive"
+      ? "Computation Basis: VAT-Inclusive (Total Invoice ÷ 1.12)"
+      : "Computation Basis: VAT-Exclusive (Net Amount × 0.12)"
+  );
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function formatPlain(num) {
+  return Number(num || 0).toFixed(2);
+}
+
+function formatComma(num) {
+  return Number(num || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
 function formatPHP(val) {
-  return "₱" + Number(val || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "₱" + formatComma(val);
 }
 
 function escapeHtml(str) {

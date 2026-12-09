@@ -112,6 +112,7 @@
       </div>
       <div class="nav-right">
         <button type="button" class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-page="guide2550q">2550Q Guide</button>
         <button type="button" class="nav-btn" data-page="profile">Profile Info</button>
         <button type="button" id="logout-btn" class="nav-btn danger">Log Out</button>
       </div>
@@ -270,6 +271,494 @@
             <button type="submit" class="btn-primary">Save Profile Changes</button>
             <p id="profile-status" class="status-msg"></p>
           </form>
+        </div>
+      </section>
+
+      <!-- ==================== BIR FORM 2550Q GUIDE PAGE ==================== -->
+      <section id="guide2550q-page" class="hidden">
+        <!-- INTERACTIVE ON-SCREEN GUIDE (Hidden when printing) -->
+        <div id="guide-screen-ui">
+          <div class="glass-card">
+            <div class="section-header">
+              <div>
+                <h2>BIR Form 2550Q Filing Guide</h2>
+                <p class="guide-subtitle">Quarterly Value-Added Tax (VAT) Return — April 2024 (ENCS) Blank-by-Blank Guide</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" id="toggle-bir-preview-btn" class="btn-secondary">Preview BIR Form</button>
+                <button type="button" class="btn-primary" onclick="window.print()">Print BIR Form</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group small">
+                <label for="q-year">Taxable Year</label>
+                <input type="number" id="q-year" min="2020" max="2035" />
+              </div>
+              <div class="form-group">
+                <label for="q-quarter">Quarter</label>
+                <select id="q-quarter">
+                  <option value="1">1st Quarter (Jan – Mar) — Due Apr 25</option>
+                  <option value="2">2nd Quarter (Apr – Jun) — Due Jul 25</option>
+                  <option value="3">3rd Quarter (Jul – Sep) — Due Oct 25</option>
+                  <option value="4">4th Quarter (Oct – Dec) — Due Jan 25</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="q-vat-mode">Dashboard Amounts Are:</label>
+                <select id="q-vat-mode">
+                  <option value="inclusive">VAT-Inclusive (Total Invoice ÷ 1.12)</option>
+                  <option value="exclusive">VAT-Exclusive (Net Amount × 0.12)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="guide-banner">
+              <strong>How to use:</strong> Open <strong>eBIRForms → BIR Form 2550Q</strong>. Match each item number below and click <strong>Copy</strong> to transfer the exact value, or click <strong>Print BIR Form</strong> for an official-style 2550Q reference copy.
+            </div>
+          </div>
+
+          <!-- PART I: BACKGROUND INFORMATION -->
+          <div class="glass-card">
+            <h2>Part I — Background Information (Auto-filled from Profile)</h2>
+            <div class="guide-list">
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Items 1–3</span>
+                  <strong>Year &amp; Quarter</strong>
+                  <p>Select <em>Calendar</em>, enter the year, and tick the quarter you are filing for.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-period" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-period">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 5</span>
+                  <strong>Amended Return?</strong>
+                  <p>Tick <strong>No</strong> if this is your first filing for the quarter. Tick <strong>Yes</strong> only if correcting a previously filed 2550Q.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span class="guide-value">No (First Filing)</span>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 7</span>
+                  <strong>Taxpayer Identification Number (TIN)</strong>
+                  <p>Enter your 9-digit TIN plus 5-digit branch code (e.g., 00000 for Head Office).</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-tin" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-tin">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 8</span>
+                  <strong>RDO Code</strong>
+                  <p>Your Revenue District Office code where your business is registered.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-rdo" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-rdo">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 9</span>
+                  <strong>Taxpayer's Name / Registered Name</strong>
+                  <p>Individual: Last Name, First Name, Middle Name. Corporation: Exact SEC-registered name.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-name" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-name">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Items 10 &amp; 10A</span>
+                  <strong>Registered Address &amp; Zip Code</strong>
+                  <p>Put your full address on Item 10 and the 4-digit Zip Code on Item 10A.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-address" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-address">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Items 11 &amp; 12</span>
+                  <strong>Contact Number &amp; Email Address</strong>
+                  <p>Active phone number and the email where BIR will send your confirmation receipt.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-contact" class="guide-value">—</span>
+                  <button type="button" class="btn-copy" data-copy="g-contact">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART IV: DETAILS OF TAX COMPUTATION -->
+          <div class="glass-card">
+            <h2>Part IV — Details of Tax Computation (Page 2 of Form 2550Q)</h2>
+            <p class="guide-subtitle" style="margin-bottom: 16px;">Fill out Page 2 first—its totals automatically feed into Part II (Page 1).</p>
+
+            <div class="guide-list">
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 31A</span>
+                  <strong>VATable Sales (Net of VAT)</strong>
+                  <p>Total quarterly sales subject to 12% VAT, <strong>excluding</strong> the 12% VAT itself.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-31a" class="guide-value">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-31a">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 31B</span>
+                  <strong>Output Tax Due (12% of Item 31A)</strong>
+                  <p>eBIRForms usually auto-computes this (Item 31A × 12%). Verify it matches this amount.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-31b" class="guide-value accent">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-31b">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Items 32 &amp; 33</span>
+                  <strong>Zero-Rated Sales &amp; Exempt Sales</strong>
+                  <p>Leave as <code>0.00</code> if all your sales are regular 12% VATable sales. Otherwise, enter below.</p>
+                </div>
+                <div class="guide-input-pair">
+                  <input type="number" id="g-32-input" min="0" step="0.01" value="0" placeholder="Zero-Rated" title="Item 32: Zero-Rated Sales" />
+                  <input type="number" id="g-33-input" min="0" step="0.01" value="0" placeholder="Exempt" title="Item 33: Exempt Sales" />
+                </div>
+              </div>
+
+              <div class="guide-row highlight-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 37B</span>
+                  <strong>Total Adjusted Output Tax Due</strong>
+                  <p>Total Output VAT you collected from customers this quarter.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-37b" class="guide-value accent">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-37b">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 38B</span>
+                  <strong>Input Tax Carried Over from Previous Quarter</strong>
+                  <p>If your previous quarter's 2550Q had a negative balance (Excess Input Tax), enter that positive amount here.</p>
+                </div>
+                <div class="guide-val-box">
+                  <input type="number" id="g-38b-input" class="guide-num-input" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Purchases (Net)</span>
+                  <strong>Domestic Purchases of Goods &amp; Services (Items 42A–45A)</strong>
+                  <p>Total VAT-registered expenses backed by VAT invoices, <strong>excluding</strong> 12% VAT.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-purch-net" class="guide-value">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-purch-net">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Current Input Tax</span>
+                  <strong>Input Tax on Current Quarter Purchases (12%)</strong>
+                  <p>The 12% VAT paid on your VAT-registered purchases/expenses this quarter.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-purch-vat" class="guide-value positive">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-purch-vat">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row highlight-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 60B</span>
+                  <strong>Total Allowable Input Tax</strong>
+                  <p>Sum of Previous Quarter Carry-Over (Item 38B) + Current Quarter Input Tax.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-60b" class="guide-value positive">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-60b">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row highlight-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 61</span>
+                  <strong>Net VAT Payable / (Excess Input Tax)</strong>
+                  <p><strong>Formula:</strong> Item 37B minus Item 60B. If negative, you have Excess Input Tax to carry over next quarter (no payment due).</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-61" class="guide-value">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-61">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART II: TOTAL TAX PAYABLE -->
+          <div class="glass-card">
+            <h2>Part II — Total Tax Payable (Page 1 of Form 2550Q)</h2>
+            <div class="guide-list">
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 15</span>
+                  <strong>Net VAT Payable / (Excess Input Tax)</strong>
+                  <p>Carried directly from <strong>Part IV, Item 61</strong>.</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-15" class="guide-value">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-15">Copy</button>
+                </div>
+              </div>
+
+              <div class="guide-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 16</span>
+                  <strong>Less: Creditable VAT Withheld (e.g., BIR Form 2307)</strong>
+                  <p>Enter any Creditable VAT Withheld (Form 2307) or advance VAT payments for this quarter.</p>
+                </div>
+                <div class="guide-val-box">
+                  <input type="number" id="g-16-input" class="guide-num-input" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div class="guide-row highlight-row">
+                <div class="guide-meta">
+                  <span class="item-tag">Item 22</span>
+                  <strong>Tax Still Payable / Total Amount Payable</strong>
+                  <p><strong>Formula:</strong> Item 15 minus Item 16. If positive, this is the amount due to the BIR (assuming on-time filing with zero penalties).</p>
+                </div>
+                <div class="guide-val-box">
+                  <span id="g-22" class="guide-value accent">0.00</span>
+                  <button type="button" class="btn-copy" data-copy="g-22">Copy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== OFFICIAL BIR FORM 2550Q PRINT SHEET ==================== -->
+        <!-- Shown automatically when printing, or toggled on-screen via "Preview BIR Form" -->
+        <div id="bir-2550q-print-sheet" class="bir-sheet">
+          <!-- BIR Header Block -->
+          <div class="bir-header">
+            <div class="bir-header-left">
+              <div class="bir-dept">Republic of the Philippines</div>
+              <div class="bir-dept">Department of Finance</div>
+              <div class="bir-agency">Bureau of Internal Revenue</div>
+            </div>
+            <div class="bir-header-center">
+              <div class="bir-form-title">QUARTERLY VALUE-ADDED TAX RETURN</div>
+              <div class="bir-form-sub">Enter all required information in CAPITAL LETTERS using BLACK ink. Mark all applicable boxes with an "X".</div>
+              <div class="bir-ref-badge">FILING GUIDE COPY — FOR eBIRFORMS REFERENCE ONLY</div>
+            </div>
+            <div class="bir-header-right">
+              <div class="bir-form-no-label">BIR Form No.</div>
+              <div class="bir-form-no">2550Q</div>
+              <div class="bir-form-rev">April 2024 (ENCS)</div>
+            </div>
+          </div>
+
+          <!-- Items 1 to 6 -->
+          <div class="bir-grid-6">
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">1</span> For the</div>
+              <div class="bir-checks">
+                <span><span class="bir-box checked">X</span> Calendar</span>
+                <span><span class="bir-box"></span> Fiscal</span>
+              </div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">2</span> Year Ended (MM/YYYY)</div>
+              <div class="bir-val" id="p-year-ended">12 / 2026</div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">3</span> Quarter</div>
+              <div class="bir-checks">
+                <span><span class="bir-box" id="p-q1"></span> 1st</span>
+                <span><span class="bir-box" id="p-q2"></span> 2nd</span>
+                <span><span class="bir-box" id="p-q3"></span> 3rd</span>
+                <span><span class="bir-box" id="p-q4"></span> 4th</span>
+              </div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">4</span> Return Period (MM/DD/YYYY)</div>
+              <div class="bir-val" id="p-return-period">—</div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">5</span> Amended Return?</div>
+              <div class="bir-checks">
+                <span><span class="bir-box"></span> Yes</span>
+                <span><span class="bir-box checked">X</span> No</span>
+              </div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">6</span> Short Period Return?</div>
+              <div class="bir-checks">
+                <span><span class="bir-box"></span> Yes</span>
+                <span><span class="bir-box checked">X</span> No</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART I: BACKGROUND INFORMATION -->
+          <div class="bir-section-bar">Part I — Background Information</div>
+          <div class="bir-part1-grid">
+            <div class="bir-cell span-2">
+              <div class="bir-lbl"><span class="bir-num">7</span> Taxpayer Identification Number (TIN)</div>
+              <div class="bir-tin-boxes" id="p-tin">—</div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">8</span> RDO Code</div>
+              <div class="bir-val bir-center" id="p-rdo">—</div>
+            </div>
+            <div class="bir-cell span-3">
+              <div class="bir-lbl"><span class="bir-num">9</span> Taxpayer's Name (Last Name, First Name, Middle Name for Individual) / Registered Name (for Non-Individual)</div>
+              <div class="bir-val" id="p-name">—</div>
+            </div>
+            <div class="bir-cell span-2">
+              <div class="bir-lbl"><span class="bir-num">10</span> Registered Address</div>
+              <div class="bir-val" id="p-address">—</div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">10A</span> ZIP Code</div>
+              <div class="bir-val bir-center" id="p-zip">—</div>
+            </div>
+            <div class="bir-cell">
+              <div class="bir-lbl"><span class="bir-num">11</span> Contact Number</div>
+              <div class="bir-val" id="p-tel">—</div>
+            </div>
+            <div class="bir-cell span-2">
+              <div class="bir-lbl"><span class="bir-num">12</span> Email Address</div>
+              <div class="bir-val" id="p-email">—</div>
+            </div>
+          </div>
+
+          <!-- PART II: TOTAL TAX PAYABLE -->
+          <div class="bir-section-bar">Part II — Total Tax Payable (Page 1 Summary)</div>
+          <table class="bir-table">
+            <thead>
+              <tr>
+                <th style="width: 68%;">Line Item &amp; Description</th>
+                <th style="width: 32%; text-align: right;">Amount (PHP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="bir-num">15</span> Net VAT Payable / (Excess Input Tax) <em>(From Part IV, Item 61)</em></td>
+                <td class="bir-amt" id="p-15">0.00</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">16</span> Less: Creditable VAT Withheld <em>(e.g., BIR Form 2307)</em> / Advance Payments</td>
+                <td class="bir-amt" id="p-16">0.00</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">17</span> Tax Still Payable / (Overpayment) <em>(Item 15 Less Item 16)</em></td>
+                <td class="bir-amt" id="p-17">0.00</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">20</span> Add: Penalties (Surcharge / Interest / Compromise — 0.00 if filed on time)</td>
+                <td class="bir-amt">0.00</td>
+              </tr>
+              <tr class="bir-total-row">
+                <td><span class="bir-num">22</span> <strong>TOTAL AMOUNT PAYABLE / (OVERPAYMENT)</strong> <em>(Sum of Items 17 &amp; 20)</em></td>
+                <td class="bir-amt" id="p-22"><strong>0.00</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PART IV: DETAILS OF TAX COMPUTATION -->
+          <div class="bir-section-bar">Part IV — Details of Tax Computation (Page 2 of Form 2550Q)</div>
+          <table class="bir-table">
+            <thead>
+              <tr>
+                <th style="width: 54%;">Sales / Purchases Description</th>
+                <th style="width: 23%; text-align: right;">A. Sales / Purchases (Net of VAT)</th>
+                <th style="width: 23%; text-align: right;">B. Output / Input Tax (12%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="bir-subhead">
+                <td colspan="3"><strong>OUTPUT TAX (SALES / RECEIPTS)</strong></td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">31</span> VATable Sales / Receipts — Private</td>
+                <td class="bir-amt" id="p-31a">0.00</td>
+                <td class="bir-amt" id="p-31b">0.00</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">32</span> Zero-Rated Sales / Receipts</td>
+                <td class="bir-amt" id="p-32">0.00</td>
+                <td class="bir-amt bir-muted">—</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">33</span> Exempt Sales / Receipts</td>
+                <td class="bir-amt" id="p-33">0.00</td>
+                <td class="bir-amt bir-muted">—</td>
+              </tr>
+              <tr class="bir-subtotal-row">
+                <td><span class="bir-num">34 / 37</span> <strong>Total Sales &amp; Total Adjusted Output Tax Due</strong></td>
+                <td class="bir-amt" id="p-34">0.00</td>
+                <td class="bir-amt" id="p-37b"><strong>0.00</strong></td>
+              </tr>
+
+              <tr class="bir-subhead">
+                <td colspan="3"><strong>LESS: ALLOWABLE INPUT TAX (PURCHASES / EXPENSES)</strong></td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">38</span> Input Tax Carried Over from Previous Quarter</td>
+                <td class="bir-amt bir-muted">—</td>
+                <td class="bir-amt" id="p-38b">0.00</td>
+              </tr>
+              <tr>
+                <td><span class="bir-num">42–45</span> Domestic Purchases of Goods &amp; Services (VAT-Registered)</td>
+                <td class="bir-amt" id="p-purch-net">0.00</td>
+                <td class="bir-amt" id="p-purch-vat">0.00</td>
+              </tr>
+              <tr class="bir-subtotal-row">
+                <td><span class="bir-num">60</span> <strong>Total Allowable Input Tax</strong> <em>(Item 38B + Current Input Tax)</em></td>
+                <td class="bir-amt bir-muted">—</td>
+                <td class="bir-amt" id="p-60b"><strong>0.00</strong></td>
+              </tr>
+              <tr class="bir-total-row">
+                <td><span class="bir-num">61</span> <strong>NET VAT PAYABLE / (EXCESS INPUT TAX)</strong> <em>(Item 37B Less Item 60B — Carry to Item 15)</em></td>
+                <td class="bir-amt bir-muted">—</td>
+                <td class="bir-amt" id="p-61"><strong>0.00</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="bir-footer">
+            <span id="p-basis-note">Computation Basis: VAT-Inclusive (÷ 1.12)</span>
+            <span>Generated by TaxFlow • Encode values into official eBIRForms v7.9+</span>
+          </div>
         </div>
       </section>
     </main>
